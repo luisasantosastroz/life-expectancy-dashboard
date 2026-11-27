@@ -311,6 +311,11 @@ st.divider()
 
 st.header("📊 Validación estadística")
 st.subheader("Comparación de esperanza de vida")
+st.info(
+    "La comparación estadística considera ambos grupos de países "
+    "(desarrollados y en desarrollo) dentro del periodo seleccionado, "
+    "independientemente del filtro de estado de desarrollo."
+)
 
 # Utilizamos ambos grupos para realizar la comparación.
 # Se respeta el rango de años seleccionado
