@@ -405,35 +405,91 @@ st.divider()
 
 st.header("💡 Hallazgos y conclusiones")
 
-st.markdown("""
-### 1. ¿Qué analicé?
+if not df_filtrado.empty:
+    # La comparación de promedios usa la misma base que la prueba t de Welch:
+    # ambos grupos y únicamente el rango de años seleccionado.
+    # Así, los promedios narrados coinciden con los indicadores estadísticos.
+    promedios_comparacion = datos_test.groupby("Status")["Life expectancy"].mean()
 
-Se estudió la esperanza de vida de diferentes países durante el periodo 2000-2015, utilizando información relacionada con indicadores de salud, educación y desarrollo económico.
-El propósito fue identificar cómo se relacionan estos factores con la esperanza de vida y reconocer las diferencias existentes entre países desarrollados y países en desarrollo.
+    datos_escolaridad = df_filtrado.dropna(
+        subset=["Schooling", "Life expectancy"]
+    )
+    correlacion_escolaridad = (
+        datos_escolaridad["Schooling"].corr(datos_escolaridad["Life expectancy"])
+        if len(datos_escolaridad) > 1 else float("nan")
+    )
 
-### 2. ¿Qué encontré?
+    if "Adult Mortality" in df_filtrado.columns:
+        datos_mortalidad = df_filtrado.dropna(
+            subset=["Adult Mortality", "Life expectancy"]
+        )
 
-Los resultados muestran diferencias importantes entre los grupos de países. En promedio, los países desarrollados registraron una esperanza de vida de 79.20 años, mientras que los países en desarrollo presentaron un promedio de 67.11 años.
-También se identificó una relación positiva entre los años de escolaridad y la esperanza de vida. La correlación observada fue de aproximadamente 0.75.
-Por otra parte, la mortalidad adulta presentó una relación negativa con la esperanza de vida, lo que indica que los países con mayores niveles de mortalidad adulta tienden a registrar una menor esperanza de vida.
+        correlacion_mortalidad = (
+            datos_mortalidad["Adult Mortality"].corr(datos_mortalidad["Life expectancy"])
+            if len(datos_mortalidad) > 1 else float("nan")
+        )
 
-### 3. ¿Qué significa?
+    else:
+        correlacion_mortalidad = float("nan")
 
-Estos resultados muestran que la esperanza de vida está relacionada con diferentes condiciones sociales, educativas y sanitarias.
-La diferencia entre ambos grupos evidencia una desigualdad importante en las condiciones de vida. Asimismo, la relación observada con la escolaridad sugiere que la educación es un factor relevante al analizar el bienestar de las poblaciones.
-Sin embargo, estas relaciones no demuestran por sí solas que un factor sea la causa directa de otro.
+    st.markdown("### 1. ¿Qué analicé?")
+    st.write(
+    f"Se analizó la esperanza de vida de los países para el periodo "
+    f"{anios[0]}–{anios[1]}, considerando los filtros seleccionados. "
+    "El análisis incluye indicadores relacionados con salud, educación "
+    "y estado de desarrollo."
 
-### 4. ¿Qué se recomendaría?
+)
 
-Se recomienda fortalecer las políticas públicas
-orientadas a mejorar el acceso a los servicios de
-salud, ampliar las oportunidades educativas y
-reducir las desigualdades entre países.
-También es importante prestar especial atención
-a la mortalidad adulta y a las condiciones que
-pueden afectar la calidad y duración de vida
-de la población.
-Finalmente, se recomienda continuar monitoreando
-estos indicadores para identificar avances y
-orientar decisiones basadas en información.
-""")
+    st.markdown("### 2. ¿Qué encontré?")
+    st.caption(
+        "Los promedios comparativos usan ambos grupos dentro del periodo seleccionado, "
+        "igual que la prueba t. No dependen de los filtros de estado de desarrollo "
+        "ni del rango de esperanza de vida."
+    )
+
+    if "Developed" in promedios_comparacion.index and "Developing" in promedios_comparacion.index:
+        st.write(
+            f"En el periodo seleccionado, los países desarrollados registran una "
+            f"esperanza de vida promedio de {promedios_comparacion['Developed']:.2f} años, "
+            f"frente a {promedios_comparacion['Developing']:.2f} años en los países en desarrollo."
+    )
+    else:
+        st.write(
+            "No hay suficientes observaciones de ambos grupos en el periodo seleccionado "
+            "para realizar la comparación."
+    )
+
+    if pd.notna(correlacion_escolaridad):
+        st.write(
+            f"La correlación entre escolaridad y esperanza de vida es "
+            f"{correlacion_escolaridad:.2f} en los registros filtrados."
+        )
+    else:
+        st.write("No hay suficientes datos completos para calcular la correlación con escolaridad.")
+
+    if pd.notna(correlacion_mortalidad):
+        st.write(
+            f"La correlación entre mortalidad adulta y esperanza de vida es "
+            f"{correlacion_mortalidad:.2f} en los registros filtrados."
+            )
+
+    st.markdown("### 3. ¿Qué significa?")
+    st.write(
+        "Los resultados describen asociaciones entre la esperanza de vida y "
+        "los indicadores seleccionados. Una correlación positiva indica que "
+        "ambas variables tienden a aumentar conjuntamente; una negativa indica "
+        "que tienden a moverse en sentidos opuestos. Estas asociaciones no "
+        "demuestran por sí solas una relación de causa y efecto."
+)
+
+    st.markdown("### 4. ¿Qué se recomendaría?")
+    st.write(
+        "Se recomienda fortalecer las políticas públicas orientadas a mejorar "
+        "el acceso a los servicios de salud, ampliar las oportunidades educativas "
+        "y reducir las desigualdades entre países. También es importante monitorear "
+        "los indicadores sanitarios y sociales para orientar decisiones basadas "
+        "en evidencia."
+    )
+else:
+    st.info("Selecciona filtros que incluyan registros para generar los hallazgos.")
