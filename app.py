@@ -476,19 +476,25 @@ if not df_filtrado.empty:
 
     st.markdown("### 3. ¿Qué significa?")
     st.write(
-        "Los resultados describen asociaciones entre la esperanza de vida y "
-        "los indicadores seleccionados. Una correlación positiva indica que "
-        "ambas variables tienden a aumentar conjuntamente; una negativa indica "
-        "que tienden a moverse en sentidos opuestos. Estas asociaciones no "
-        "demuestran por sí solas una relación de causa y efecto."
+        "Se encontró una relación positiva entre los años de escolaridad "
+        f"y la esperanza de vida, con una correlación de "
+        f"{correlacion_escolaridad:.2f} en los registros filtrados. "
+        "Esto significa que, en general, los países con mayores niveles "
+        "de escolaridad tienden a presentar una mayor esperanza de vida. "
+        "Este resultado muestra que la educación está asociada con mejores "
+        "condiciones de bienestar y desarrollo de la población. Sin embargo, "
+        "esta relación no significa que una mayor escolaridad sea, por sí sola, "
+        "la causa de una mayor esperanza de vida, ya que también pueden "
+        "intervenir otros factores, como el acceso a los servicios de salud "
+        "y las condiciones socioeconómicas."
 )
 
     st.markdown("### 4. ¿Qué se recomendaría?")
     st.write(
-        "Se recomienda fortalecer las políticas públicas orientadas a mejorar "
-        "el acceso a los servicios de salud, ampliar las oportunidades educativas "
-        "y reducir las desigualdades entre países. También es importante monitorear "
-        "los indicadores sanitarios y sociales para orientar decisiones basadas "
+        "Se recomienda considerar conjuntamente los indicadores educativos "
+        "y de salud al evaluar el desarrollo de una población. También es "
+        "importante analizar factores como el acceso a los servicios de salud "
+        "y las condiciones socioeconómicas para orientar decisiones basadas "
         "en evidencia."
     )
 else:
