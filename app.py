@@ -100,7 +100,7 @@ st.title("🌍 Life Expectancy: Global Health and Development")
 
 st.markdown(""" ### Análisis de la esperanza de vida a nivel mundial
 
-Este dashboard presenta información sobre la esperanza de vida y su relación con diferentes indicadores de salud, educación y desarrollo económico de los países entre 2000 y 2015. """)
+Este dashboard presenta información sobre la esperanza de vida y su relación con diferentes indicadores de salud y educación en países de todo el mundo durante el periodo 2000 y 2015. """)
 
 st.divider()
 
