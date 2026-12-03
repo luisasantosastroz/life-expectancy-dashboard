@@ -192,10 +192,19 @@ st.write(
     "Consulta los registros del dataset según los filtros seleccionados."
 )
 
-st.dataframe(
-    df_filtrado,
-    use_container_width=True,
-    hide_index=True
+with st.expander("📋 Consultar datos del análisis", expanded=False):
+
+    st.write(
+        "El conjunto de datos comprende 16 registros por país, "
+        "correspondientes a los años 2000–2015. Además, incluye "
+        "32 países clasificados como desarrollados. "
+        "Los demás países pertenecen al grupo en desarrollo."
+    )
+
+    st.dataframe(
+        df_filtrado,
+        use_container_width=True,
+        hide_index=True
 )
 
 # ==========================================
@@ -221,6 +230,9 @@ if not df_filtrado.empty:
         st.subheader("1. Escolaridad vs. esperanza de vida")
         
         datos_scatter = df_filtrado.dropna(subset=["Schooling", "Life expectancy", "Status"])
+
+        # Excluir escolaridad igual a cero por considerarse dato faltante
+        datos_scatter = datos_scatter[datos_scatter["Schooling"] > 0]
         
         fig1, ax1 = plt.subplots(figsize=(7.5, 4))
         
@@ -236,9 +248,19 @@ if not df_filtrado.empty:
         ax1.set_title("Relación entre escolaridad y esperanza de vida")
         ax1.set_xlabel("Años de escolaridad")
         ax1.set_ylabel("Esperanza de vida (años)")
-        
-        st.pyplot(fig1)
+
+        plt.tight_layout()
+        st.pyplot(fig1, use_container_width=True)
         plt.close(fig1)
+
+        # Conclusión dinámica
+        if len(datos_scatter) > 1:
+            corr_grafico = datos_scatter["Schooling"].corr(datos_scatter["Life expectancy"])
+            st.info(
+                f"📌 Conclusión: La correlación es de {corr_grafico:.2f}. "
+                "Los países con mayor escolaridad tienden a presentar "
+                "una mayor esperanza de vida. Esta relación no implica causalidad."
+            )
 
     # --------------------------------------
     # GRAFICO 2: Evolución temporal
@@ -266,10 +288,18 @@ if not df_filtrado.empty:
         ax2.set_title("Evolución de la esperanza de vida por año")
         ax2.set_xlabel("Año")
         ax2.set_ylabel("Esperanza de vida promedio")
-        
-        st.pyplot(fig2)
+
+        plt.tight_layout()
+        st.pyplot(fig2, use_container_width=True)
         plt.close(fig2)
 
+        # Conclusión dinámica
+        if not datos_temporales.empty:
+            st.info(
+                "📌 Conclusión: La gráfica permite comparar cómo evoluciona "
+                "la esperanza de vida promedio de los países desarrollados "
+                "y en desarrollo durante el periodo seleccionado."
+            )
     # --------------------------------------
     # GRAFICO 3: Distribución por desarrollo
     # --------------------------------------
@@ -283,20 +313,39 @@ if not df_filtrado.empty:
         
         fig3, ax3 = plt.subplots(figsize=(8, 5))
         
+        datos_boxplot = df_filtrado.copy()
+
+        datos_boxplot["Grupo de países"] = datos_boxplot["Status"].map({
+            "Developing": "Países en desarrollo",
+            "Developed": "Países desarrollados"
+        })
+
         sns.boxplot(
-        data=df_filtrado,
-        x="Status",
-        y="Life expectancy",
-        ax=ax3
-    )
+            data=datos_boxplot,
+            x="Grupo de países",
+            y="Life expectancy",
+            order=["Países en desarrollo", "Países desarrollados"],
+            ax=ax3
+        )
         
-        ax3.set_title("Esperanza de vida según estado de desarrollo")
-        ax3.set_xlabel("Estado de desarrollo")
+        ax3.set_title("Esperanza de vida según grupo de países")
+        ax3.set_xlabel("Grupo de países")
         ax3.set_ylabel("Esperanza de vida (años)")
 
         plt.tight_layout()
         st.pyplot(fig3, use_container_width=True)
         plt.close(fig3)
+
+        # Conclusión dinámica
+        medianas = datos_boxplot.groupby("Grupo de países")["Life expectancy"].median()
+
+        if len(medianas) == 2:
+            st.info(
+                f"📌 Conclusión: La mediana de esperanza de vida es de "
+                f"{medianas['Países desarrollados']:.2f} años en los países "
+                f"desarrollados, frente a {medianas['Países en desarrollo']:.2f} "
+                "años en los países en desarrollo."
+            )
 
 else:
     st.warning("No hay suficientes registros para generar las visualizaciones.")
@@ -414,6 +463,11 @@ if not df_filtrado.empty:
     datos_escolaridad = df_filtrado.dropna(
         subset=["Schooling", "Life expectancy"]
     )
+    # Excluir registros con escolaridad igual a cero,
+    # porque se consideran valores faltantes.
+
+    datos_escolaridad = datos_escolaridad[datos_escolaridad["Schooling"] > 0]
+
     correlacion_escolaridad = (
         datos_escolaridad["Schooling"].corr(datos_escolaridad["Life expectancy"])
         if len(datos_escolaridad) > 1 else float("nan")
